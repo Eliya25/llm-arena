@@ -68,15 +68,15 @@ GitHub Actions runs each quality gate. Database tests receive a fresh PostgreSQL
 
 ## Current deployment
 
-The public portfolio deployment is a Vercel Preview at [llm-arena-yuc3htahf-eliyacohen2019-5505s-projects.vercel.app](https://llm-arena-yuc3htahf-eliyacohen2019-5505s-projects.vercel.app). It is intentionally a demonstration environment, not a claim of production scale. Free OpenRouter models can be temporarily busy or rate limited, and one failed lane does not fail the other model streams.
+The public portfolio demo runs at [llm-arena-iota.vercel.app](https://llm-arena-iota.vercel.app). It is intentionally a demonstration environment, not a claim of production scale. Free OpenRouter models can be temporarily busy or rate limited, and one failed lane does not fail the other model streams.
 
 ## Deployment
 
-GitHub Actions is the only deployment owner. After CI passes, it checks out the exact verified commit, applies compatible Prisma migrations to the staging database, builds with a pinned Vercel CLI and deploys the prebuilt artifact to Vercel Preview. A protected `/api/health` request verifies both the application and its database after deployment.
+Vercel's Git integration deploys the app: every push to `main` creates a Production deployment, and every pull request gets a Preview. GitHub Actions still runs every quality gate, but it no longer deploys.
 
-The public portfolio demo intentionally runs as a `*.vercel.app` Preview deployment. It uses isolated staging services and Clerk development or test credentials, alongside staging PostgreSQL, Arcjet and PostHog configuration. A custom domain and a Clerk Production environment are not required for this portfolio target. This keeps the demo deployable at no domain cost while preserving CI gates, environment isolation, reviewed migrations and post deploy verification.
+Git integration deployments do not run Prisma migrations. A change that adds a migration needs `pnpm prisma migrate deploy` against the demo database before or alongside the merge, keeping migrations backward compatible as described in [ADR 0007](docs/adr/0007-compatible-preview-migrations.md).
 
-There is no active Vercel Production deployment or production alias rollback workflow. Those would be separate future operating decisions if the project ever moved beyond its portfolio deployment model.
+The demo uses isolated staging services and Clerk development or test credentials, alongside staging PostgreSQL, Arcjet and PostHog configuration. A custom domain and a Clerk Production instance are not required for this portfolio target.
 
 Repository settings and required secrets are listed in [the operations runbook](docs/runbook.md). The measured capacity baseline is intentionally conservative: the dedicated Hobby Preview completed one three-stream turn correctly, but exceeded the chosen latency budget at concurrency 1, so no higher capacity is claimed. Methodology and exact results live in [the capacity report](docs/capacity.md).
 
