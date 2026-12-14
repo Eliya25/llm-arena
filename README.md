@@ -74,7 +74,7 @@ The public portfolio demo runs at [llm-arena-iota.vercel.app](https://llm-arena-
 
 Vercel's Git integration deploys the app: every push to `main` creates a Production deployment, and every pull request gets a Preview. GitHub Actions still runs every quality gate, but it no longer deploys.
 
-Git integration deployments do not run Prisma migrations. A change that adds a migration needs `pnpm prisma migrate deploy` against the demo database before or alongside the merge, keeping migrations backward compatible as described in [ADR 0007](docs/adr/0007-compatible-preview-migrations.md).
+Vercel runs the `vercel-build` script. On Production deployments it applies pending migrations with `prisma migrate deploy` before building, so the demo database always matches the deployed code. Preview deployments never touch the schema, so a migration must stay backward compatible with the code already running, as described in [ADR 0007](docs/adr/0007-compatible-preview-migrations.md).
 
 The demo uses isolated staging services and Clerk development or test credentials, alongside staging PostgreSQL, Arcjet and PostHog configuration. A custom domain and a Clerk Production instance are not required for this portfolio target.
 
